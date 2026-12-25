@@ -7,9 +7,8 @@ I am a cybersecurity practitioner focused on building a deep, practical understa
 - *(AppSec Training Repo - Coming Soon)*
 
 #### 🛠️ Current Focus
-- Threat Hunting & Detection Engineering (Sigma/KQL)
 - Application Security (PortSwigger, OWASP)
-- Active Directory Attack/Defense
+- The other write ups are about the labs that I learned to dive into the sea of cyber security. And learn the perspective of both offensive and defensive.
 
 #### 📫 Connect
 - [LinkedIn](https://linkedin.com/in/your-profile) <!-- Update this -->
