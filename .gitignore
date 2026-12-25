@@ -1,0 +1,16 @@
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor temp files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Prevent accidental leak of heavy/sensitive lab data
+*.pcap
+*.pcapng
+*.mem
+*.dump
