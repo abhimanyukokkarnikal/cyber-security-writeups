@@ -1,0 +1,54 @@
+
+---
+
+### 📄 FILE: `Log_Analysis_Privilege_Escalation.md`
+
+```markdown
+# Log Analysis - Privilege Escalation
+
+## 1. Title & Metadata Header
+| Attribute | Details |
+| :--- | :--- |
+| **Platform / Lab Name** | BTLO / Log Analysis - Privilege Escalation |
+| **Difficulty** | Intermediate |
+| **Target OS / Stack** | Linux / Web Server |
+| **Attack Vector / Primary Weaknesses** | File Upload Bypass (.phtml), SUID Misconfiguration |
+| **Tags / MITRE ATT&CK** | T1059 (Command and Scripting Interpreter), T1548 (Abuse Elevation Control Mechanism) |
+
+## 2. Executive Summary
+This lab involved analyzing the bash history of a compromised Linux web server. The investigation revealed an attacker who bypassed web upload filters using a `.phtml` extension, downloaded `linux-exploit-suggester.sh`, and utilized `tcpdump` for network reconnaissance. The attack chain culminated in a SUID-based privilege escalation to the `daniel` user account.
+
+## 3. Reconnaissance & Enumeration (Offensive)
+- **Objective**: Identify attacker foothold and enumeration activities.
+- **Action**: Reviewed bash history logs.
+- **Result**: 
+  - Identified the presence of user `daniel`.
+  - Observed the attacker downloading `linux-exploit-suggester.sh` to identify local privilege escalation vectors.
+  - Noted the use of `tcpdump` by the attacker to analyze network packets, likely searching for cleartext credentials or mapping internal traffic.
+
+## 4. Exploitation & Privilege Escalation (Offensive)
+- **Objective / Hypothesis**: Attacker needed to bypass web server upload restrictions to gain code execution.
+- **Action / Payload**: Uploaded a malicious payload using the `.phtml` extension.
+- **Result & Impact**: Successfully bypassed developer filters that likely only blocked `.php`, allowing server-side code execution.
+- **Objective / Hypothesis**: Attacker needed to escalate privileges from the web user to a higher-privileged account.
+- **Action / Payload**: Leveraged a SUID misconfiguration (identified via the exploit suggester).
+- **Result & Impact**: Achieved privilege escalation to the `daniel` user account.
+
+## 5. Post-Exploitation & Key Takeaways (Offensive)
+- **Access Gained**: User-level access (`daniel`) with potential for further lateral movement or root escalation.
+- **Root Cause**: 
+  1. Incomplete file extension allowlisting/blocklisting on the web application.
+  2. Overly permissive SUID bits on a binary accessible to the web user.
+
+## 6. Detection & Threat Hunting (Defensive)
+- **Relevant Log Sources**: Bash history (`~/.bash_history`), `auditd` logs, web server access logs (`/var/log/apache2/access.log`).
+- **Behavioral Indicators**: 
+  - Execution of `tcpdump` by a non-root or web-service user.
+  - Downloads of known hacking tools via `curl` or `wget`.
+  - Web requests ending in unusual extensions like `.phtml`.
+- **Sample Detection Logic (Splunk)**:
+  ```spl
+  index=linux sourcetype=bash_history 
+  | search "linux-exploit-suggester" OR "tcpdump" OR "wget" OR "curl"
+  | table _time, user, command
+  | sort - _time
